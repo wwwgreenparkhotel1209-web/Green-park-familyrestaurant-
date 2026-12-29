@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greenpark Family Restaurant - Branch 2 | Jalna</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #070d0a;
+      color: #f3f4f6;
+    }
+    .font-brand {
+      font-family: 'Cinzel', serif;
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #f6d365 0%, #d4af37 50%, #f9e29c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card-bg {
+      background: linear-gradient(180deg, #0f1c15 0%, #09120d 100%);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-b from-[#0c2618] via-[#07160e] to-[#070d0a] border-b border-yellow-600/30 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-600 to-emerald-900 border border-yellow-500/70 flex items-center justify-center shadow-md shrink-0">
+          <i class="fa-solid fa-utensils text-yellow-400 text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-brand text-xl sm:text-2xl font-bold gold-text tracking-wide leading-tight">
+            Greenpark
+          </h1>
+          <p class="text-[11px] sm:text-xs text-emerald-300 font-medium tracking-wider uppercase">
+            Family Restaurant • Branch 2
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="tel:+919673676797" class="flex items-center gap-1.5 bg-[#12261c] hover:bg-[#1a3829] text-emerald-300 px-3 py-2 rounded-full text-xs font-medium border border-emerald-700/60 transition">
+          <i class="fa-solid fa-phone"></i>
+          <span class="hidden sm:inline">Call</span>
+        </a>
+
+        <button onclick="openAIChat()" class="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-2 rounded-full text-xs sm:text-sm font-medium border border-yellow-400/50 transition shadow-md">
+          <i class="fa-solid fa-robot text-yellow-300"></i>
+          <span class="hidden sm:inline">AI Waiter</span>
+        </button>
+
+        <button onclick="toggleCart()" class="relative flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 text-black px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition shadow-md">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span class="hidden sm:inline">Order</span>
+          <span id="cartCount" class="bg-black text-yellow-400 text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Category Tabs -->
+    <div class="max-w-6xl mx-auto px-4 pb-3 space-y-2.5">
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-yellow-500/70"></i>
+        <input
+          id="searchInput"
+          type="text"
+          oninput="renderMenu()"
+          placeholder="Dish search karein... (e.g. Fish, Mandi, Biryani, Tikka, Roti)"
+          class="w-full bg-[#0c1a13] border border-yellow-600/30 rounded-xl pl-11 pr-4 py-2.5 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400"
+        />
+      </div>
+
+      <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Categories injected by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Address & Special Notes Banner -->
+  <section class="max-w-6xl mx-auto px-4 mt-4 w-full space-y-3">
+    <div class="bg-[#0d1f16] border border-yellow-600/30 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-emerald-100">
+        <i class="fa-solid fa-location-dot text-yellow-400"></i>
+        <span>Opposite Merit Hotel, Aurangabad Road, Jalna</span>
+      </div>
+      <a href="tel:+919673676797" class="text-yellow-400 font-semibold hover:underline">
+        <i class="fa-brands fa-whatsapp text-emerald-400 mr-1"></i> +91 96736 76797
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="bg-red-950/50 border border-red-500/40 rounded-xl px-4 py-2.5 flex items-center gap-3 text-xs sm:text-sm text-red-100">
+        <i class="fa-solid fa-clock text-yellow-400 text-base shrink-0"></i>
+        <span><strong>Chicken Platters Note:</strong> Order dene ke 20 min baad milenga.</span>
+      </div>
+      <div class="bg-amber-950/50 border border-amber-500/40 rounded-xl px-4 py-2.5 flex items-center gap-3 text-xs sm:text-sm text-amber-100">
+        <i class="fa-solid fa-bullhorn text-yellow-400 text-base shrink-0"></i>
+        <span><strong>Deghcha Biryani Note:</strong> Kam se kam 1 hour pehle booking kare.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu Grid -->
+  <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full">
+    <div id="menuContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Dish cards injected by JS -->
+    </div>
+    <p id="emptyMessage" class="hidden text-center text-gray-400 py-16 text-sm">
+      Koi dish nahi mili. Dusra naam search karein!
+    </p>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-yellow-600/25 bg-[#050a07] py-6 px-4 text-center text-xs text-gray-400 space-y-1.5">
+    <p class="text-yellow-400 font-semibold text-sm">Fresh Ingredients • Great Taste • Family Friendly</p>
+    <p class="text-emerald-200"><i class="fa-solid fa-location-dot text-yellow-400 mr-1"></i> Opposite Merit Hotel, Aurangabad Road, Jalna</p>
+    <p class="text-gray-300">Order & Booking: <a href="tel:+919673676797" class="text-yellow-400 font-semibold">+91 96736 76797</a></p>
+    <p class="pt-1 text-gray-500">© 2026 Greenpark Family Restaurant - Branch 2. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Floating AI Button -->
+  <button onclick="openAIChat()" class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-800 border-2 border-yellow-400 shadow-2xl flex items-center justify-center text-white hover:scale-105 transition" title="AI Waiter se baat karein">
+    <i class="fa-solid fa-wand-magic-sparkles text-yellow-300 text-xl"></i>
+  </button>
+
+  <!-- AI Waiter Modal -->
+  <div id="aiModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#0b1610] border border-yellow-600/40 w-full sm:max-w-md h-[85vh] sm:h-[600px] sm:rounded-2xl rounded-t-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-gradient-to-r from-emerald-900 to-[#0f2419] px-4 py-3 border-b border-yellow-600/30 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-emerald-700 border border-yellow-400 flex items-center justify-center">
+            <i class="fa-solid fa-robot text-yellow-300"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-white">Greenpark AI Waiter</h3>
+            <p class="text-[11px] text-emerald-300">Har dish ke swaad ki asli tarif</p>
+          </div>
+        </div>
+        <button onclick="closeAIChat()" class="text-gray-300 hover:text-white text-xl px-2">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Quick Suggestions -->
+      <div class="px-3 py-2 border-b border-emerald-900/60 flex gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="askQuick('Seafood mein best kya hai?')" class="shrink-0 text-[11px] bg-emerald-900/70 hover:bg-emerald-800 text-emerald-100 border border-emerald-600/40 px-3 py-1 rounded-full">Seafood Best?</button>
+        <button onclick="askQuick('Family ke liye kya order karein?')" class="shrink-0 text-[11px] bg-emerald-900/70 hover:bg-emerald-800 text-emerald-100 border border-emerald-600/40 px-3 py-1 rounded-full">Family Combo</button>
+        <button onclick="askQuick('Biryani special batao')" class="shrink-0 text-[11px] bg-emerald-900/70 hover:bg-emerald-800 text-emerald-100 border border-emerald-600/40 px-3 py-1 rounded-full">Biryani Special</button>
+        <button onclick="askQuick('Meethe mein kya hai?')" class="shrink-0 text-[11px] bg-emerald-900/70 hover:bg-emerald-800 text-emerald-100 border border-emerald-600/40 px-3 py-1 rounded-full">Sweet Dish</button>
+      </div>
+
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
+        <div class="bg-emerald-950/90 border border-emerald-700/50 text-emerald-50 p-3 rounded-2xl rounded-tl-none max-w-[90%]">
+          Assalamu Alaikum / Namaste! <strong>Greenpark Family Restaurant - Branch 2</strong> mein aapka swagat hai. Kisi bhi dish ke baare mein puchiye — main aapko uske swaad ki asli tarif bataunga!
+        </div>
+      </div>
+
+      <form onsubmit="handleChatSubmit(event)" class="p-3 border-t border-yellow-600/20 bg-[#08100c] flex gap-2">
+        <input
+          id="chatInput"
+          type="text"
+          placeholder="Dish ka naam likhein ya suggestion maangein..."
+          class="flex-1 bg-[#102018] border border-emerald-700/60 rounded-xl px-3 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400"
+        />
+        <button type="submit" class="bg-yellow-500 hover:bg-yellow-400 text-black font-semibold px-4 rounded-xl transition">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div id="cartDrawer" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden justify-end">
+    <div class="bg-[#0b1610] border-l border-yellow-600/30 w-full max-w-sm h-full flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-yellow-600/30 flex items-center justify-between bg-[#0f2117]">
+        <h3 class="font-brand text-lg font-bold gold-text">Your Order</h3>
+        <button onclick="toggleCart()" class="text-gray-300 hover:text-white text-xl">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <!-- Cart items injected by JS -->
+      </div>
+
+      <div class="p-4 border-t border-yellow-600/30 bg-[#08100c] space-y-3">
+        <!-- Optional Customer Info -->
+        <input id="custName" type="text" placeholder="Aapka Naam (optional)" class="w-full bg-[#102118] border border-emerald-800 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400" />
+        <input id="custAddress" type="text" placeholder="Delivery Address / Table No. (optional)" class="w-full bg-[#102118] border border-emerald-800 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-yellow-400" />
+
+        <div class="flex justify-between text-base font-semibold pt-1">
+          <span class="text-gray-300">Total Bill:</span>
+          <span id="cartTotal" class="text-yellow-400">₹0</span>
+        </div>
+
+        <button onclick="placeOrder()" class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-semibold py-2.5 rounded-xl border border-yellow-400/40 transition flex items-center justify-center gap-2 shadow-lg">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          Order on WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Restaurant WhatsApp Number
+    const WHATSAPP_NUMBER = "919673676797";
+
+    // Verified High-Quality Food Photos
+    const IMAGES = {
+      seafood: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=700&q=80",
+      starter: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=700&q=80",
+      tikka: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=700&q=80",
+      platter: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=80",
+      mandi: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=700&q=80",
+      sweet: "https://images.unsplash.com/photo-1666190092689-e3968aa0c32c?auto=format&fit=crop&w=700&q=80",
+      biryani: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=700&q=80",
+      curry: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=700&q=80",
+      roti: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=700&q=80"
+    };
+
+    // Complete Menu Data (Fixed Prices)
+    const MENU_DATA = [
+      // Seafood Special
+      { id: 1, name: "Fish Lapeta", category: "Seafood", price: 280, img: IMAGES.seafood, desc: "Masaledar thick gravy mein lipti hui fresh fish — ekdum shandar swaad." },
+      { id: 2, name: "Fish Thesa", category: "Seafood", price: 250, img: IMAGES.seafood, desc: "Desi thecha aur teekhe masalon ka tadka, seafood lovers ki pehli pasand." },
+      { id: 3, name: "Fish Kantakky", category: "Seafood", price: 200, img: IMAGES.seafood, desc: "Crispy golden bahar se aur juicy andar se — perfect crunchy bite." },
+      { id: 4, name: "Fish Koliwada", category: "Seafood", price: 220, img: IMAGES.seafood, desc: "Mumbai-style crispy fried fish, nimbu aur pudina chutney ke saath lajawab." },
+      { id: 5, name: "Fish Tanduri (Half)", category: "Seafood", price: 140, img: IMAGES.seafood, desc: "Angaaron par bhuni hui smoky tandoori fish." },
+      { id: 6, name: "Fish Tanduri (Full)", category: "Seafood", price: 200, img: IMAGES.seafood, desc: "Full plate smoky tandoori fish, rich spices se marinated." },
+
+      // Chicken Starter
+      { id: 7, name: "Chicken Chryspy", category: "Chicken Starter", price: 250, img: IMAGES.starter, desc: "Crunchy chicken strips tossed in spicy sweet-tangy sauce." },
+      { id: 8, name: "Chicken Lollypop Gravy (6 Pic)", category: "Chicken Starter", price: 200, img: IMAGES.starter, desc: "6 juicy lollypops rich red gravy mein." },
+      { id: 9, name: "Chicken Lollypop Dry (8 Pic)", category: "Chicken Starter", price: 200, img: IMAGES.starter, desc: "8 crispy dry lollypops — party starter ke liye best." },
+      { id: 10, name: "Chicken Chilli", category: "Chicken Starter", price: 200, img: IMAGES.starter, desc: "Classic Indo-Chinese style spicy chicken chilli." },
+      { id: 11, name: "Chicken 99", category: "Chicken Starter", price: 250, img: IMAGES.starter, desc: "Chef's special fiery flavor se bhara hua chicken 99." },
+      { id: 12, name: "Chicken Kolivada Boneless", category: "Chicken Starter", price: 200, img: IMAGES.starter, desc: "Bina haddi ke crispy aur masaledar Koliwada bites." },
+      { id: 13, name: "Chicken Garlic", category: "Chicken Starter", price: 270, img: IMAGES.starter, desc: "Tez lahsun aur aromatic sauces ka zabardast mel." },
+      { id: 14, name: "Chicken Kantakky (Full)", category: "Chicken Starter", price: 300, img: IMAGES.starter, desc: "Full crispy Kantakky chicken platter." },
+      { id: 15, name: "Chicken Kantakky (Half)", category: "Chicken Starter", price: 150, img: IMAGES.starter, desc: "Half portion crispy Kantakky chicken." },
+      { id: 16, name: "Chicken 65", category: "Chicken Starter", price: 200, img: IMAGES.starter, desc: "South-Indian style curry-leaf aur spicy tempered bites." },
+      { id: 17, name: "Chicken Manchurian", category: "Chicken Starter", price: 200, img: IMAGES.starter, desc: "Tangy aur flavorful gravy/dry Manchurian chicken." },
+
+      // Chicken Roasted Starter
+      { id: 18, name: "Chicken Tikka", category: "Roasted Starter", price: 200, img: IMAGES.tikka, desc: "Koyle par sika hua classic laal smoky tikka." },
+      { id: 19, name: "Pahadi Tikka", category: "Roasted Starter", price: 200, img: IMAGES.tikka, desc: "Hara dhaniya, pudina aur desi masalon mein marinated." },
+      { id: 20, name: "Achari Tikka", category: "Roasted Starter", price: 200, img: IMAGES.tikka, desc: "Khatte-teekhe achar ke swaad wala soft tikka." },
+      { id: 21, name: "Malai Tikka", category: "Roasted Starter", price: 220, img: IMAGES.tikka, desc: "Makhan aur cream se bhara, muh mein ghul jaane wala tikka." },
+      { id: 22, name: "Tandoori (Full)", category: "Roasted Starter", price: 550, img: IMAGES.tikka, desc: "Full classic smoky Tandoori chicken." },
+      { id: 23, name: "Tandoori (Half)", category: "Roasted Starter", price: 300, img: IMAGES.tikka, desc: "Half smoky Tandoori chicken." },
+      { id: 24, name: "Aslam Butter Chicken (Full)", category: "Roasted Starter", price: 700, img: IMAGES.tikka, desc: "Cream, butter aur roasted chicken ka shahi combo." },
+      { id: 25, name: "Aslam Butter Chicken (Half)", category: "Roasted Starter", price: 400, img: IMAGES.tikka, desc: "Half portion signature Aslam Butter Chicken." },
+
+      // Chicken Platters
+      { id: 26, name: "Chicken Jumbo Platter", category: "Chicken Platters", price: 1600, img: IMAGES.platter, desc: "Badi family aur group feast ke liye grand starter mix. (20 min wait)" },
+      { id: 27, name: "Chicken Mini Platter", category: "Chicken Platters", price: 1200, img: IMAGES.platter, desc: "Chhoti family ya doston ke liye perfect assortment. (20 min wait)" },
+      { id: 28, name: "Chicken Starter Platter", category: "Chicken Platters", price: 1000, img: IMAGES.platter, desc: "Best roasted aur fried starters ek hi thaal mein. (20 min wait)" },
+
+      // Mandi Special
+      { id: 29, name: "Chicken Mandi Tandoori (Full)", category: "Mandi Special", price: 1000, img: IMAGES.mandi, desc: "Khushbudar Arabian rice aur smoky Tandoori chicken." },
+      { id: 30, name: "Chicken Mandi Tandoori (Half)", category: "Mandi Special", price: 500, img: IMAGES.mandi, desc: "Half portion aromatic Chicken Tandoori Mandi." },
+      { id: 31, name: "Chicken Alfaham Mandi (Full)", category: "Mandi Special", price: 1100, img: IMAGES.mandi, desc: "Charcoal-grilled Alfaham chicken aur flavored mandi rice." },
+      { id: 32, name: "Chicken Alfaham Mandi (Half)", category: "Mandi Special", price: 600, img: IMAGES.mandi, desc: "Half portion Alfaham Mandi." },
+      { id: 33, name: "Mutton Ran Mandi (Full)", category: "Mandi Special", price: 1500, img: IMAGES.mandi, desc: "Royal slow-cooked mutton ran served on aromatic rice." },
+      { id: 34, name: "Mutton Ran Mandi (Half)", category: "Mandi Special", price: 800, img: IMAGES.mandi, desc: "Half portion juicy Mutton Ran Mandi." },
+
+      // Sweet
+      { id: 35, name: "Shahi Tukda", category: "Sweet", price: 30, img: IMAGES.sweet, desc: "Rabri aur dry fruits se sajaya hua shahi meetha." },
+      { id: 36, name: "Gulab Jamun", category: "Sweet", price: 20, img: IMAGES.sweet, desc: "Garma-garam, narm aur meethi chashni mein doobe hue." },
+
+      // Biryani & Tahari
+      { id: 37, name: "Biryani (Full)", category: "Biryani & Tahari", price: 100, img: IMAGES.biryani, desc: "Khile-khile chawal aur asli masalon ki khushbu." },
+      { id: 38, name: "Biryani (Half)", category: "Biryani & Tahari", price: 50, img: IMAGES.biryani, desc: "Budget-friendly half plate delicious biryani." },
+      { id: 39, name: "Tahari (Full)", category: "Biryani & Tahari", price: 100, img: IMAGES.biryani, desc: "Haldi aur desi masalon se bani swadisht tahari." },
+      { id: 40, name: "Tahari (Half)", category: "Biryani & Tahari", price: 50, img: IMAGES.biryani, desc: "Half plate garma-garam tahari." },
+      { id: 41, name: "Chicken Biryani (Full)", category: "Biryani & Tahari", price: 140, img: IMAGES.biryani, desc: "Soft chicken pieces aur fragrant basmati rice." },
+      { id: 42, name: "Chicken Biryani (Half)", category: "Biryani & Tahari", price: 70, img: IMAGES.biryani, desc: "Half plate special chicken biryani." },
+
+      // Special in Deghcha
+      { id: 43, name: "Chicken Dum Deghcha Biryani", category: "Deghcha Special", price: 800, img: IMAGES.biryani, desc: "Pura deghcha dum cooked — 1 hour advance booking." },
+      { id: 44, name: "Chicken Tikka Biryani (Deghcha)", category: "Deghcha Special", price: 900, img: IMAGES.biryani, desc: "Smoky tikka aur dum biryani ka shandar mel." },
+      { id: 45, name: "Chicken Malai Seekh Biryani", category: "Deghcha Special", price: 1000, img: IMAGES.biryani, desc: "Creamy malai seekh ke saath royal deghcha biryani." },
+
+      // Main Course
+      { id: 46, name: "Kaliya", category: "Main Course", price: 110, img: IMAGES.curry, desc: "Traditional rich aur flavorful gravy." },
+      { id: 47, name: "Mutton Masala", category: "Main Course", price: 120, img: IMAGES.curry, desc: "Gaadhi masaledar mutton gravy." },
+      { id: 48, name: "Sukha", category: "Main Course", price: 120, img: IMAGES.curry, desc: "Bhuna hua dry spiced gosh." },
+      { id: 49, name: "Bhuna Gosh", category: "Main Course", price: 130, img: IMAGES.curry, desc: "Dheemi aanch par bhuna hua masaledar gosh." },
+      { id: 50, name: "Manda Gosh", category: "Main Course", price: 130, img: IMAGES.curry, desc: "Classic tender gosh delicacy." },
+      { id: 51, name: "Dum Gosh", category: "Main Course", price: 130, img: IMAGES.curry, desc: "Dum par pakaya hua narm aur khushbudar gosh." },
+      { id: 52, name: "Maharaj Gosh", category: "Main Course", price: 130, img: IMAGES.curry, desc: "Shahi masalon ke saath royal taste." },
+      { id: 53, name: "Methi Gosh", category: "Main Course", price: 140, img: IMAGES.curry, desc: "Fresh methi ki khushbu aur tender gosh." },
+      { id: 54, name: "Tawa Gosh", category: "Main Course", price: 230, img: IMAGES.curry, desc: "Tawa-seared chatpata aur rich gosh." },
+      { id: 55, name: "Karachi Gosh", category: "Main Course", price: 270, img: IMAGES.curry, desc: "Bold aur teekhe masalon wala Karachi style." },
+      { id: 56, name: "Hyderabadi Gosh", category: "Main Course", price: 270, img: IMAGES.curry, desc: "Nizami style royal Hyderabadi gravy." },
+      { id: 57, name: "Lucknowi Gosh", category: "Main Course", price: 270, img: IMAGES.curry, desc: "Nawabon jaisa aromatic aur creamy swaad." },
+      { id: 58, name: "Kashmiri Gosh", category: "Main Course", price: 270, img: IMAGES.curry, desc: "Rich red gravy aur mild royal spices." },
+      { id: 59, name: "Patiyala Gosh", category: "Main Course", price: 270, img: IMAGES.curry, desc: "Punjabi tadka aur zabardast flavor." },
+      { id: 60, name: "Greenpark Special", category: "Main Course", price: 280, img: IMAGES.curry, desc: "Hamare chef ki sabse khaas signature dish." },
+      { id: 61, name: "Lapeta Gosh", category: "Main Course", price: 300, img: IMAGES.curry, desc: "Thick, rich masala mein lipta hua best gosh." },
+
+      // Roti
+      { id: 62, name: "Rumali Roti", category: "Roti", price: 25, img: IMAGES.roti, desc: "Patli, narm aur halka-phulka roomal jaisi roti." },
+      { id: 63, name: "Naan Roti", category: "Roti", price: 10, img: IMAGES.roti, desc: "Garma-garam tandoori naan roti." },
+      { id: 64, name: "Kahmir Roti", category: "Roti", price: 15, img: IMAGES.roti, desc: "Special soft aur swadisht Kashmiri roti." }
+    ];
+
+    const CATEGORIES = ["All", ...new Set(MENU_DATA.map(item => item.category))];
+    let activeCategory = "All";
+    let cart = [];
+
+    function renderCategories() {
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = CATEGORIES.map(cat => `
+        <button
+          onclick="setCategory('${cat}')"
+          class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+            activeCategory === cat
+              ? "bg-yellow-500 text-black border-yellow-400 shadow"
+              : "bg-[#0d1f16] text-gray-200 border-emerald-800 hover:border-yellow-500/60"
+          }"
+        >
+          ${cat}
+        </button>
+      `).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const filtered = MENU_DATA.filter(item => {
+        const matchCat = activeCategory === "All" || item.category === activeCategory;
+        const matchSearch = item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+        return matchCat && matchSearch;
+      });
+
+      const container = document.getElementById("menuContainer");
+      const emptyMsg = document.getElementById("emptyMessage");
+
+      if (filtered.length === 0) {
+        container.innerHTML = "";
+        emptyMsg.classList.remove("hidden");
+        return;
+      }
+
+      emptyMsg.classList.add("hidden");
+      container.innerHTML = filtered.map(item => `
+        <div class="card-bg rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg animate-fade hover:border-yellow-400/60 transition">
+          <div>
+            <div class="relative h-44 overflow-hidden">
+              <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover hover:scale-105 transition duration-500" loading="lazy" />
+              <span class="absolute top-2.5 left-2.5 bg-black/75 border border-yellow-500/40 text-yellow-300 text-[10px] px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                ${item.category}
+              </span>
+              <span class="absolute bottom-2.5 right-2.5 bg-emerald-950/90 border border-yellow-400/70 text-yellow-300 font-bold text-sm px-3 py-1 rounded-full shadow">
+                ₹${item.price}
+              </span>
+            </div>
+            <div class="p-4">
+              <h3 class="text-base font-semibold text-white mb-1">${item.name}</h3>
+              <p class="text-xs text-gray-300 leading-relaxed">${item.desc}</p>
+            </div>
+          </div>
+
+          <div class="px-4 pb-4 flex items-center gap-2">
+            <button
+              onclick="addToCart(${item.id})"
+              class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold py-2 rounded-xl transition flex items-center justify-center gap-1.5"
+            >
+              <i class="fa-solid fa-plus"></i> Add
+            </button>
+            <button
+              onclick="askAboutDish('${item.name.replace(/'/g, "\\'")}')"
+              class="bg-[#13291e] hover:bg-[#1a3a2a] text-yellow-300 border border-yellow-500/40 text-xs font-medium px-3 py-2 rounded-xl transition flex items-center gap-1"
+              title="AI se is dish ki tarif sunein"
+            >
+              <i class="fa-solid fa-robot"></i> AI
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Cart Logic
+    function addToCart(id) {
+      const item = MENU_DATA.find(d => d.id === id);
+      const existing = cart.find(c => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...item, qty: 1 });
+      }
+      updateCartUI();
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = `₹${total}`;
+
+      const list = document.getElementById("cartItems");
+      if (cart.length === 0) {
+        list.innerHTML = `<p class="text-center text-gray-400 text-sm py-10">Aapka order abhi khaali hai.</p>`;
+        return;
+      }
+
+      list.innerHTML = cart.map(item => `
+        <div class="bg-[#102118] border border-emerald-800/70 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-medium text-white">${item.name}</p>
+            <p class="text-xs text-yellow-400">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-red-900/60 hover:bg-red-800 text-white text-xs">-</button>
+            <span class="text-sm font-semibold w-4 text-center">${item.qty}</span>
+            <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleCart() {
+      const drawer = document.getElementById("cartDrawer");
+      drawer.classList.toggle("hidden");
+      drawer.classList.toggle("flex");
+    }
+
+    // Send Order directly to Restaurant WhatsApp (+91 96736 76797)
+    function placeOrder() {
+      if (cart.length === 0) {
+        alert("Pehle menu se koi dish add karein!");
+        return;
+      }
+
+      const name = document.getElementById("custName").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+
+      let message = "Assalamu Alaikum! Mera *Greenpark Family Restaurant - Branch 2* ka order:\n\n";
+      let total = 0;
+
+      cart.forEach(item => {
+        const itemTotal = item.price * item.qty;
+        total += itemTotal;
+        message += `• ${item.name} × ${item.qty} = ₹${itemTotal}\n`;
+      });
+
+      message += `\n*Total Bill: ₹${total}*\n`;
+      if (name) message += `Naam: ${name}\n`;
+      if (address) message += `Address / Table: ${address}\n`;
+      message += "\nPlease order confirm kar dein.";
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank");
+    }
+
+    // AI Waiter Logic
+    function openAIChat() {
+      const modal = document.getElementById("aiModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeAIChat() {
+      const modal = document.getElementById("aiModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function addMessage(text, isUser = false) {
+      const box = document.getElementById("chatMessages");
+      const div = document.createElement("div");
+      div.className = isUser
+        ? "bg-yellow-600 text-black font-medium p-3 rounded-2xl rounded-tr-none max-w-[85%] ml-auto animate-fade"
+        : "bg-emerald-950/90 border border-emerald-700/50 text-emerald-50 p-3 rounded-2xl rounded-tl-none max-w-[90%] animate-fade";
+      div.innerHTML = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function getAIReply(userText) {
+      const q = userText.toLowerCase();
+
+      const matchedDish = MENU_DATA.find(d => q.includes(d.name.toLowerCase().split(" (")[0]));
+      if (matchedDish) {
+        return `Wah, kya choice hai! <strong>${matchedDish.name} (₹${matchedDish.price})</strong> hamari shandar dish hai. ${matchedDish.desc} Ek baar taste karenge to baar-baar order karne ka mann karega!`;
+      }
+
+      if (q.includes("seafood") || q.includes("fish")) {
+        return `Seafood mein hamari <strong>Fish Lapeta (₹280)</strong> aur <strong>Fish Thesa (₹250)</strong> sabse zyada pasand ki jaati hain! Crispy khana ho to <strong>Fish Koliwada (₹220)</strong> ya <strong>Fish Kantakky (₹200)</strong> zaroor try karein.`;
+      }
+      if (q.includes("family") || q.includes("platter") || q.includes("group")) {
+        return `Family ke liye hamara <strong>Chicken Jumbo Platter (₹1600)</strong> ya <strong>Mutton Ran Mandi (₹1500)</strong> lajawab hai! Note: Chicken platter order dene ke 20 minute baad garma-garam milta hai.`;
+      }
+      if (q.includes("biryani") || q.includes("deghcha") || q.includes("tahari")) {
+        return `Biryani lovers ke liye <strong>Chicken Biryani (₹140 Full / ₹70 Half)</strong> zabardast hai. Aur agar party hai to <strong>Chicken Dum Deghcha Biryani (₹800)</strong> book karein (kam se kam 1 hour pehle booking zaroori hai).`;
+      }
+      if (q.includes("sweet") || q.includes("meetha") || q.includes("dessert")) {
+        return `Khane ke baad muh meetha karne ke liye garma-garam <strong>Gulab Jamun (₹20)</strong> aur shahi <strong>Shahi Tukda (₹30)</strong> bilkul mat bhulna!`;
+      }
+      if (q.includes("roti") || q.includes("naan")) {
+        return `Gravy ke saath soft <strong>Rumali Roti (₹25)</strong>, <strong>Naan Roti (₹10)</strong>, ya special <strong>Kahmir Roti (₹15)</strong> try karein — swaad dugna ho jayega!`;
+      }
+      if (q.includes("mandi")) {
+        return `Hamari <strong>Chicken Alfaham Mandi (₹1100 Full / ₹600 Half)</strong> aur <strong>Mutton Ran Mandi (₹1500 Full / ₹800 Half)</strong> ekdum royal Arabian swaad deti hain!`;
+      }
+      if (q.includes("address") || q.includes("kahan") || q.includes("location")) {
+        return `Hamara address hai: <strong>Opposite Merit Hotel, Aurangabad Road, Jalna</strong>. Call ya WhatsApp ke liye: <strong>+91 96736 76797</strong>.`;
+      }
+
+      return `Greenpark Branch 2 mein har dish fresh masalon aur pyaar se banti hai! Aapko spicy starter chahiye, <strong>Fish Special</strong>, <strong>Mandi</strong>, ya <strong>Main Course</strong>? Bas dish ka naam likh dijiye, main uske baare mein bata dunga!`;
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      addMessage(text, true);
+      input.value = "";
+      setTimeout(() => addMessage(getAIReply(text), false), 400);
+    }
+
+    function askQuick(text) {
+      addMessage(text, true);
+      setTimeout(() => addMessage(getAIReply(text), false), 350);
+    }
+
+    function askAboutDish(dishName) {
+      openAIChat();
+      const q = `${dishName} ke baare mein batao`;
+      addMessage(q, true);
+      setTimeout(() => addMessage(getAIReply(q), false), 350);
+    }
+
+    // Init
+    renderCategories();
+    renderMenu();
+    updateCartUI();
+  </script>
+</body>
+</html>
