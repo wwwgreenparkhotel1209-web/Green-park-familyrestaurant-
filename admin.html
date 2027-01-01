@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greenpark Admin Panel</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #07120e;
+      color: #ffffff;
+      padding: 16px;
+    }
+    .container { max-width: 600px; margin: auto; }
+    .card {
+      background: #0d211a;
+      border: 1px solid #1e4637;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    h1, h2 { color: #facc15; margin-top: 0; }
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #2b5c49;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+    input, select { background: #07120e; color: #fff; }
+    button {
+      background: #facc15;
+      color: #07120e;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: #eab308; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; width: auto; padding: 6px 12px; }
+    .dish-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid #1e4637;
+      padding: 10px 0;
+    }
+    .dish-item img {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #000;
+    }
+    .dish-info { flex: 1; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Login Box -->
+    <div id="loginBox" class="card">
+      <h2>🔒 Greenpark Admin Login</h2>
+      <p>Photos aur prices change karne ke liye password dalein:</p>
+      <input type="password" id="passInput" placeholder="Password dalein" />
+      <button onclick="checkLogin()">Login</button>
+      <p id="loginError" style="color:#f87171; font-size:14px;"></p>
+    </div>
+
+    <!-- Main Admin Panel -->
+    <div id="adminPanel" class="hidden">
+      <h1>🍽️ Greenpark Menu Manager</h1>
+      <p style="font-size:13px; color:#9ca3af;">Photo URL ya GitHub mein upload ki gayi file ka naam dalein (jaise: <code>fish-lapeta.jpg</code>).</p>
+
+      <div class="card">
+        <h2>➕ Dish Add / Edit karein</h2>
+        <input type="text" id="dishName" placeholder="Dish ka naam (e.g. Fish Lapeta)" />
+        <input type="number" id="dishPrice" placeholder="Price ₹ (e.g. 280)" />
+        <select id="dishCategory">
+          <option value="Seafood">Seafood</option>
+          <option value="Chicken Starter">Chicken Starter</option>
+          <option value="Roasted Starter">Roasted Starter</option>
+          <option value="Chicken Platters">Chicken Platters</option>
+          <option value="Mandi Special">Mandi Special</option>
+          <option value="Sweet">Sweet</option>
+          <option value="Biryani & Tahari">Biryani & Tahari</option>
+          <option value="Deghcha Special">Deghcha Special</option>
+          <option value="Main Course">Main Course</option>
+          <option value="Roti">Roti</option>
+        </select>
+        <input type="text" id="dishImage" placeholder="Photo file naam (e.g. fish-lapeta.jpg) ya link" />
+        <input type="text" id="dishDesc" placeholder="Chhota description (optional)" />
+        <button class="btn-green" onclick="addOrUpdateDish()">Save Dish</button>
+      </div>
+
+      <div class="card">
+        <h2>📋 Menu List (<span id="count">0</span> dishes)</h2>
+        <div id="dishList"></div>
+      </div>
+
+      <div class="card">
+        <h2>💾 Step 2: Code Copy karein</h2>
+        <p style="font-size:13px; color:#9ca3af;">Changes hone ke baad niche button dabayein aur apni <code>index.html</code> mein <code>MENU_DATA</code> ko isse replace kar dein.</p>
+        <button onclick="copyMenuCode()">Copy Updated MENU_DATA Code</button>
+        <textarea id="outputCode" rows="6" style="width:100%; background:#07120e; color:#facc15; margin-top:10px; border-radius:8px; padding:8px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Password yahan se change kar sakte hain:
+    const ADMIN_PASSWORD = "greenpark123";
+
+    // Default Dishes (Video se)
+    let dishes = JSON.parse(localStorage.getItem("greenpark_menu")) || [
+      { name: "Fish Lapeta", price: 280, category: "Seafood", image: "fish-lapeta.jpg", desc: "Masaledar thick gravy mein lipti hui fresh fish." },
+      { name: "Fish Thesa", price: 250, category: "Seafood", image: "fish-thesa.jpg", desc: "Desi thecha aur teekhe masalon ka tadka." },
+      { name: "Fish Kantakky", price: 200, category: "Seafood", image: "fish-kantakky.jpg", desc: "Crispy golden bahar se aur juicy andar se." },
+      { name: "Biryani (Half)", price: 50, category: "Biryani & Tahari", image: "biryani-half.jpg", desc: "Budget-friendly half plate delicious biryani." },
+      { name: "Tahari (Full)", price: 100, category: "Biryani & Tahari", image: "tahari-full.jpg", desc: "Halki aur desi masalon se bani swadisht tahari." },
+      { name: "Chicken Biryani (Full)", price: 140, category: "Biryani & Tahari", image: "chicken-biryani.jpg", desc: "Soft chicken pieces aur fragrant basmati rice." }
+    ];
+
+    function checkLogin() {
+      const val = document.getElementById("passInput").value;
+      if (val === ADMIN_PASSWORD) {
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+        renderDishes();
+      } else {
+        document.getElementById("loginError").innerText = "Galat password! Dobara koshish karein.";
+      }
+    }
+
+    function renderDishes() {
+      const list = document.getElementById("dishList");
+      document.getElementById("count").innerText = dishes.length;
+      list.innerHTML = "";
+      dishes.forEach((d, i) => {
+        list.innerHTML += `
+          <div class="dish-item">
+            <img src="${d.image}" onerror="this.src='https://via.placeholder.com/60?text=No+Img'" />
+            <div class="dish-info">
+              <strong>${d.name}</strong> - ₹${d.price}<br/>
+              <small style="color:#9ca3af;">${d.category} | File: ${d.image}</small>
+            </div>
+            <button style="width:auto; padding:6px 10px;" onclick="editDish(${i})">Edit</button>
+            <button class="btn-red" onclick="deleteDish(${i})">X</button>
+          </div>
+        `;
+      });
+      localStorage.setItem("greenpark_menu", JSON.stringify(dishes));
+    }
+
+    function addOrUpdateDish() {
+      const name = document.getElementById("dishName").value.trim();
+      const price = Number(document.getElementById("dishPrice").value);
+      const category = document.getElementById("dishCategory").value;
+      const image = document.getElementById("dishImage").value.trim();
+      const desc = document.getElementById("dishDesc").value.trim();
+      if (!name || !price || !image) {
+        alert("Dish ka naam, price aur photo file naam zaroori hai!");
+        return;
+      }
+      const existing = dishes.findIndex(d => d.name.toLowerCase() === name.toLowerCase());
+      if (existing >= 0) {
+        dishes[existing] = { name, price, category, image, desc };
+      } else {
+        dishes.push({ name, price, category, image, desc });
+      }
+      document.getElementById("dishName").value = "";
+      document.getElementById("dishPrice").value = "";
+      document.getElementById("dishImage").value = "";
+      document.getElementById("dishDesc").value = "";
+      renderDishes();
+    }
+
+    function editDish(i) {
+      const d = dishes[i];
+      document.getElementById("dishName").value = d.name;
+      document.getElementById("dishPrice").value = d.price;
+      document.getElementById("dishCategory").value = d.category;
+      document.getElementById("dishImage").value = d.image;
+      document.getElementById("dishDesc").value = d.desc || "";
+      window.scrollTo(0, 0);
+    }
+
+    function deleteDish(i) {
+      if (confirm("Kya is dish ko hatana hai?")) {
+        dishes.splice(i, 1);
+        renderDishes();
+      }
+    }
+
+    function copyMenuCode() {
+      const code = "const MENU_DATA = " + JSON.stringify(dishes, null, 2) + ";";
+      document.getElementById("outputCode").value = code;
+      navigator.clipboard.writeText(code);
+      alert("MENU_DATA code copy ho gaya! Ab ise index.html mein paste kar dein.");
+    }
+  </script>
+</body>
+</html>
