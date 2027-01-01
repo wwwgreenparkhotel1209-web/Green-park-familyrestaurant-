@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greenpark Full Menu Manager</title>
+  <style>
+    :root {
+      --bg: #071611;
+      --card: #0e241d;
+      --border: #1d4034;
+      --accent: #facc15;
+      --btn: #2563eb;
+      --btn-green: #16a34a;
+      --btn-red: #dc2626;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    h1 { color: var(--accent); font-size: 22px; margin: 4px 0 16px; display: flex; align-items: center; gap: 8px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    h2 { color: var(--accent); font-size: 16px; margin: 0 0 8px; }
+    p.hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; line-height: 1.4; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; margin-bottom: 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: #071611; color: #fff; font-size: 14px;
+    }
+    textarea { min-height: 120px; font-family: monospace; font-size: 12px; }
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; }
+    button {
+      width: 100%; padding: 12px; border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 600; color: #fff; background: var(--btn); cursor: pointer;
+    }
+    button.green { background: var(--btn-green); }
+    button.red { background: var(--btn-red); padding: 6px 10px; font-size: 12px; width: auto; }
+    button.small { padding: 6px 10px; font-size: 12px; width: auto; background: #334155; }
+    .msg { font-size: 13px; margin-top: 8px; min-height: 18px; }
+    .err { color: #f87171; }
+    .ok { color: #4ade80; }
+    .dish-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; border-bottom: 1px solid var(--border); gap: 10px;
+    }
+    .dish-info { font-size: 13px; flex: 1; }
+    .dish-info strong { color: var(--accent); display: block; font-size: 14px; }
+    .dish-actions { display: flex; gap: 6px; }
+    #loginBox { max-width: 400px; margin: 60px auto; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="loginBox" class="card">
+    <h2>🔒 Greenpark Admin Login</h2>
+    <p class="hint">Aage badhne ke liye password dalein.</p>
+    <input type="password" id="passInput" placeholder="Password dalein..." />
+    <button onclick="checkPass()">Login Karein</button>
+    <div id="loginErr" class="msg err"></div>
+  </div>
+
+  <!-- Main Panel -->
+  <div id="adminPanel" style="display:none; max-width: 600px; margin: auto;">
+    <h1>🍽️ Greenpark Full Menu Manager</h1>
+
+    <!-- Add / Edit Dish -->
+    <div class="card">
+      <h2>✏️ Dish Add / Photo Edit Karein</h2>
+      <p class="hint">Aapki saari 57 dishes niche auto-load hain. Koi bhi change apne aap save hoga.</p>
+      <input type="hidden" id="editIndex" value="-1" />
+      <input type="text" id="dishName" placeholder="Dish ka naam (e.g. Fish Lapeta)" />
+      <div class="row">
+        <input type="number" id="dishPrice" placeholder="Price ₹" />
+        <select id="dishCat">
+          <option value="Seafood">Seafood</option>
+          <option value="Chicken Starter">Chicken Starter</option>
+          <option value="Roasted Starter">Roasted Starter</option>
+          <option value="Chicken Platters">Chicken Platters</option>
+          <option value="Mandi Special">Mandi Special</option>
+          <option value="Sweet">Sweet</option>
+          <option value="Biryani & Tahari">Biryani & Tahari</option>
+          <option value="Deghcha Special">Deghcha Special</option>
+          <option value="Main Course">Main Course</option>
+          <option value="Roti">Roti</option>
+        </select>
+      </div>
+      <input type="text" id="dishImg" placeholder="Photo file naam (e.g. fish-lapeta.jpg) ya link" />
+      <button class="green" onclick="saveDish()" id="saveBtn">Dish Save Karein</button>
+      <div id="saveMsg" class="msg ok"></div>
+    </div>
+
+    <!-- Dish List -->
+    <div class="card">
+      <h2>📜 Sabhi Dishes (<span id="dishCount">0</span>)</h2>
+      <input type="text" id="searchDish" placeholder="Dish ya category search karein..." oninput="renderList()" />
+      <div id="dishList"></div>
+    </div>
+
+    <!-- Copy Updated Code -->
+    <div class="card">
+      <h2>📋 Live Website Update Karein</h2>
+      <p class="hint">Sabhi changes karne ke baad yahan se copy karke <code>index.html</code> mein paste kar dein:</p>
+      <button onclick="generateCode()">Copy Updated MENU_DATA</button>
+      <textarea id="outputCode" readonly placeholder="Yahan naya code aayega..."></textarea>
+      <div id="copyMsg" class="msg ok"></div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = "greenpark123";
+    const STORAGE_KEY = "greenpark_menu_v1";
+
+    // Default 57 Dishes (One-Time Pre-loaded)
+    const DEFAULT_MENU = [
+      { id: 1, name: "Fish Lapeta", category: "Seafood", price: 280, img: "fish lapeta.png" },
+      { id: 2, name: "Fish Thesa", category: "Seafood", price: 260, img: "fish-thesa.jpg" },
+      { id: 3, name: "Fish Kantakky", category: "Seafood", price: 200, img: "fish-kantakky.jpg" },
+      { id: 4, name: "Fish Koliwada", category: "Seafood", price: 220, img: "fish koliwada.png" },
+      { id: 5, name: "Fish Tanduri (Half)", category: "Seafood", price: 180, img: "1768617262124.png" },
+      { id: 6, name: "Fish Tanduri (Full)", category: "Seafood", price: 250, img: "1768617262124.png" },
+      { id: 7, name: "Chicken Chryspy", category: "Chicken Starter", price: 250, img: "chicken-chryspy.jpg" },
+      { id: 8, name: "Chicken Lollypop Gravy (6 Pic)", category: "Chicken Starter", price: 200, img: "chicken-lollypop-gravy.jpg" },
+      { id: 9, name: "Chicken Lollypop Dry (6 Pic)", category: "Chicken Starter", price: 200, img: "chicken-lollypop-dry.jpg" },
+      { id: 10, name: "Chicken Chilli", category: "Chicken Starter", price: 200, img: "chicken-chilli.jpg" },
+      { id: 11, name: "Chicken 99", category: "Chicken Starter", price: 250, img: "chicken-99.jpg" },
+      { id: 12, name: "Chicken Koliwada Boneless", category: "Chicken Starter", price: 200, img: "chicken-koliwada-boneless.jpg" },
+      { id: 13, name: "Chicken Garlic", category: "Chicken Starter", price: 220, img: "chicken-garlic.jpg" },
+      { id: 14, name: "Chicken Kantakky (Full)", category: "Chicken Starter", price: 300, img: "chicken-kantakky-full.jpg" },
+      { id: 15, name: "Chicken Kantakky (Half)", category: "Chicken Starter", price: 150, img: "chicken-kantakky-half.jpg" },
+      { id: 16, name: "Chicken 65", category: "Chicken Starter", price: 200, img: "chicken-65.jpg" },
+      { id: 17, name: "Chicken Manchurian", category: "Chicken Starter", price: 200, img: "chicken-manchurian.jpg" },
+      { id: 18, name: "Chicken Tikka", category: "Roasted Starter", price: 200, img: "chicken-tikka.jpg" },
+      { id: 19, name: "Pahadi Tikka", category: "Roasted Starter", price: 200, img: "pahadi-tikka.jpg" },
+      { id: 20, name: "Achari Tikka", category: "Roasted Starter", price: 200, img: "achari-tikka.jpg" },
+      { id: 21, name: "Malai Tikka", category: "Roasted Starter", price: 220, img: "malai-tikka.jpg" },
+      { id: 22, name: "Tandoori (Full)", category: "Roasted Starter", price: 400, img: "tandoori-full.jpg" },
+      { id: 23, name: "Tandoori (Half)", category: "Roasted Starter", price: 200, img: "tandoori-half.jpg" },
+      { id: 24, name: "Aslam Butter Chicken (Full)", category: "Roasted Starter", price: 700, img: "aslam-butter-chicken-full.jpg" },
+      { id: 25, name: "Aslam Butter Chicken (Half)", category: "Roasted Starter", price: 400, img: "aslam-butter-chicken-half.jpg" },
+      { id: 26, name: "Chicken Jumbo Platter", category: "Chicken Platters", price: 1600, img: "chicken-jumbo-platter.jpg" },
+      { id: 27, name: "Chicken Mini Platter", category: "Chicken Platters", price: 1200, img: "chicken-mini-platter.jpg" },
+      { id: 28, name: "Chicken Starter Platter", category: "Chicken Platters", price: 1400, img: "chicken-starter-platter.jpg" },
+      { id: 29, name: "Chicken Mandi Tandoori (Full)", category: "Mandi Special", price: 1000, img: "chicken-mandi-tandoori-full.jpg" },
+      { id: 30, name: "Chicken Mandi Tandoori (Half)", category: "Mandi Special", price: 500, img: "chicken-mandi-tandoori-half.jpg" },
+      { id: 31, name: "Chicken Alfaham Mandi (Full)", category: "Mandi Special", price: 1100, img: "chicken-alfaham-mandi-full.jpg" },
+      { id: 32, name: "Chicken Alfaham Mandi (Half)", category: "Mandi Special", price: 600, img: "chicken-alfaham-mandi-half.jpg" },
+      { id: 33, name: "Mutton Ran Mandi (Full)", category: "Mandi Special", price: 1500, img: "mutton-ran-mandi-full.jpg" },
+      { id: 34, name: "Mutton Ran Mandi (Half)", category: "Mandi Special", price: 800, img: "mutton-ran-mandi-half.jpg" },
+      { id: 35, name: "Shahi Tukda", category: "Sweet", price: 30, img: "shahi-tukda.jpg" },
+      { id: 36, name: "Gulab Jamun", category: "Sweet", price: 20, img: "gulab-jamun.jpg" },
+      { id: 37, name: "Biryani (Full)", category: "Biryani & Tahari", price: 100, img: "biryani-full.jpg" },
+      { id: 38, name: "Biryani (Half)", category: "Biryani & Tahari", price: 50, img: "biryani-half.jpg" },
+      { id: 39, name: "Tahari (Full)", category: "Biryani & Tahari", price: 100, img: "tahari-full.jpg" },
+      { id: 40, name: "Tahari (Half)", category: "Biryani & Tahari", price: 50, img: "tahari-half.jpg" },
+      { id: 41, name: "Chicken Biryani (Full)", category: "Biryani & Tahari", price: 140, img: "chicken-biryani-full.jpg" },
+      { id: 42, name: "Chicken Biryani (Half)", category: "Biryani & Tahari", price: 70, img: "chicken-biryani-half.jpg" },
+      { id: 43, name: "Chicken Dum Deghcha Biryani", category: "Deghcha Special", price: 800, img: "chicken-dum-deghcha-biryani.jpg" },
+      { id: 44, name: "Chicken Tikka Biryani (Deghcha)", category: "Deghcha Special", price: 900, img: "chicken-tikka-biryani-deghcha.jpg" },
+      { id: 45, name: "Chicken Malai Seekh Biryani", category: "Deghcha Special", price: 1000, img: "chicken-malai-seekh-biryani.jpg" },
+      { id: 46, name: "Kaliya", category: "Main Course", price: 110, img: "kaliya.jpg" },
+      { id: 47, name: "Mutton Masala", category: "Main Course", price: 120, img: "mutton-masala.jpg" },
+      { id: 48, name: "Sukha", category: "Main Course", price: 120, img: "sukha.jpg" },
+      { id: 49, name: "Bhuna Gosh", category: "Main Course", price: 130, img: "bhuna-gosh.jpg" },
+      { id: 50, name: "Manda Gosh", category: "Main Course", price: 130, img: "Manda ghost.png" },
+      { id: 51, name: "Dum Gosh", category: "Main Course", price: 130, img: "dum-gosh.jpg" },
+      { id: 52, name: "Maharaj Gosh", category: "Main Course", price: 130, img: "maharaj-gosh.jpg" },
+      { id: 53, name: "Methi Gosh", category: "Main Course", price: 140, img: "methi-gosh.jpg" },
+      { id: 54, name: "Tawa Gosh", category: "Main Course", price: 230, img: "tawa-gosh.jpg" },
+      { id: 55, name: "Karachi Gosh", category: "Main Course", price: 270, img: "Karachi ghost.jpg" },
+      { id: 56, name: "Hyderabadi Gosh", category: "Main Course", price: 270, img: "hyderabadi-gosh.jpg" },
+      { id: 57, name: "Lucknowi Gosh", category: "Main Course", price: 270, img: "lucknowi-gosh.jpg" }
+    ];
+
+    let menuItems = [];
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      menuItems = saved ? JSON.parse(saved) : [...DEFAULT_MENU];
+      renderList();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(menuItems));
+    }
+
+    function checkPass() {
+      if (document.getElementById("passInput").value === ADMIN_PASSWORD) {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        loadData();
+      } else {
+        document.getElementById("loginErr").innerText = "Galat password!";
+      }
+    }
+
+    function saveDish() {
+      const name = document.getElementById("dishName").value.trim();
+      const price = Number(document.getElementById("dishPrice").value) || 0;
+      const category = document.getElementById("dishCat").value;
+      const img = document.getElementById("dishImg").value.trim();
+      const editIdx = Number(document.getElementById("editIndex").value);
+      const saveMsg = document.getElementById("saveMsg");
+
+      if (!name) {
+        saveMsg.className = "msg err";
+        saveMsg.innerText = "Dish ka naam likhein.";
+        return;
+      }
+
+      if (editIdx >= 0) {
+        menuItems[editIdx] = { ...menuItems[editIdx], name, price, category, img };
+        saveMsg.className = "msg ok";
+        saveMsg.innerText = name + " update & auto-save ho gaya!";
+      } else {
+        const nextId = menuItems.length > 0 ? Math.max(...menuItems.map(i => Number(i.id) || 0)) + 1 : 1;
+        menuItems.push({ id: nextId, name, category, price, img });
+        saveMsg.className = "msg ok";
+        saveMsg.innerText = name + " add & auto-save ho gaya!";
+      }
+
+      saveData();
+      document.getElementById("editIndex").value = "-1";
+      document.getElementById("dishName").value = "";
+      document.getElementById("dishPrice").value = "";
+      document.getElementById("dishImg").value = "";
+      document.getElementById("saveBtn").innerText = "Dish Save Karein";
+      renderList();
+    }
+
+    function editDish(index) {
+      const item = menuItems[index];
+      document.getElementById("editIndex").value = index;
+      document.getElementById("dishName").value = item.name || "";
+      document.getElementById("dishPrice").value = item.price || "";
+      document.getElementById("dishCat").value = item.category || "Seafood";
+      document.getElementById("dishImg").value = item.img || "";
+      document.getElementById("saveBtn").innerText = "Update Save Karein";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteDish(index) {
+      if (confirm("Kya is dish ko hatana hai?")) {
+        menuItems.splice(index, 1);
+        saveData();
+        renderList();
+      }
+    }
+
+    function renderList() {
+      const list = document.getElementById("dishList");
+      const q = document.getElementById("searchDish").value.toLowerCase();
+      document.getElementById("dishCount").innerText = menuItems.length;
+      list.innerHTML = "";
+
+      menuItems.forEach((item, index) => {
+        if (q && !(item.name || "").toLowerCase().includes(q) && !(item.category || "").toLowerCase().includes(q)) return;
+        const div = document.createElement("div");
+        div.className = "dish-item";
+        div.innerHTML = `
+          <div class="dish-info">
+            <strong>${item.name} — ₹${item.price}</strong>
+            ${item.category} | Photo: <span>${item.img || "No photo"}</span>
+          </div>
+          <div class="dish-actions">
+            <button class="small" onclick="editDish(${index})">Edit</button>
+            <button class="red" onclick="deleteDish(${index})">Del</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function generateCode() {
+      const lines = menuItems.map(item =>
+        `  { id: ${item.id}, name: ${JSON.stringify(item.name)}, category: ${JSON.stringify(item.category)}, price: ${item.price}, img: ${JSON.stringify(item.img || "")} }`
+      );
+      const finalCode = "const MENU_DATA = [\n" + lines.join(",\n") + "\n];";
+      const out = document.getElementById("outputCode");
+      out.value = finalCode;
+      out.select();
+      navigator.clipboard?.writeText(finalCode);
+      document.getElementById("copyMsg").innerText = "Code copy ho gaya! Ab index.html mein paste kar dein.";
+    }
+  </script>
+</body>
+</html>
